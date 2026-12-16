@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cabin_fur_dark"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🐻 Cabin Bear Keyboard"
+        android:textColor="@color/cream_text"
+        android:textSize="26sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:text="Cozy sherpa bear theme • Gothic/Old Cabin font • Thock mechanical sound • Search, Translate, Clipboard &amp; Voice"
+        android:textColor="@color/key_latte_bg"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/btnEnableKeyboard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:backgroundTint="@color/key_latte_bg"
+        android:text="1. Enable Cabin Bear Keyboard"
+        android:textColor="@color/ink_espresso" />
+
+    <Button
+        android:id="@+id/btnSwitchKeyboard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="@color/key_wood_mod"
+        android:text="2. Select Cabin Bear Keyboard"
+        android:textColor="@color/cream_text" />
+
+    <Button
+        android:id="@+id/btnMicPermission"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="@color/key_wood_mod"
+        android:text="3. Grant Microphone for Voice Typing"
+        android:textColor="@color/cream_text" />
+
+    <EditText
+        android:id="@+id/etTestBox"
+        android:layout_width="match_parent"
+        android:layout_height="110dp"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/bg_key_latte"
+        android:gravity="top|start"
+        android:hint="Tap here to test your Cabin Bear keyboard..."
+        android:padding="12dp"
+        android:textColor="@color/ink_espresso"
+        android:textColorHint="@color/cabin_fur_brown" />
+</LinearLayout>
