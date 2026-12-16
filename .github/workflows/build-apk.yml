@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,13 +19,30 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Generate Thock Sound Effects
+        run: |
+          python3 -c '
+          import os, wave, struct, math
+          os.makedirs("app/src/main/res/raw", exist_ok=True)
+          def make_wav(path, freq, dur):
+              sr = 44100
+              with wave.open(path, "w") as f:
+                  f.setnchannels(1); f.setsampwidth(2); f.setframerate(sr)
+                  for i in range(int(sr * dur)):
+                      t = i / sr
+                      s = (math.sin(2*math.pi*(freq*math.exp(-t*18))*t)*math.exp(-t*55) + math.sin(2*math.pi*1150*t)*math.exp(-t*280)*0.25)*0.85
+                      f.writeframes(struct.pack("<h", int(max(-1, min(1, s))*32767)))
+          make_wav("app/src/main/res/raw/cabin_thock.wav", 155.0, 0.06)
+          make_wav("app/src/main/res/raw/cabin_space_thock.wav", 115.0, 0.085)
+          '
+
       - name: Setup Gradle 8.5
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.5'
 
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload Cabin Bear Keyboard APK
         uses: actions/upload-artifact@v4
