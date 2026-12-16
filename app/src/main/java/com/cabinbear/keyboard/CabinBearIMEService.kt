@@ -98,7 +98,9 @@ class CabinBearIMEService : InputMethodService() {
                 val text = clip.getItemAt(0).coerceToText(this).toString()
                 if (text.isNotBlank() && !clipboardHistory.contains(text)) {
                     clipboardHistory.add(0, text)
-                    if (clipboardHistory.size > 15) clipboardHistory.removeLast()
+                    if (clipboardHistory.size > 15) {
+                        clipboardHistory.removeAt(clipboardHistory.lastIndex)
+                    }
                 }
             }
         }
