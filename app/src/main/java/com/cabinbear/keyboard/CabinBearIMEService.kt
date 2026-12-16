@@ -37,14 +37,18 @@ class CabinBearIMEService : InputMethodService() {
     private lateinit var spinnerLang: Spinner
     private lateinit var btnDrawerGo: Button
     private lateinit var drawerListContainer: LinearLayout
+    private lateinit var btnFontToolbar: Button
 
     private var isShifted = true
     private var isSymbols = false
-    private var gothicMode = true
+    private var currentFont: GothicFontConverter.FontStyle = GothicFontConverter.builtInFonts[1]
     private var soundEnabled = true
 
-    private var drawerMode = "NONE" // NONE, SEARCH, TRANSLATE, CLIPBOARD, VOICE
+    private var drawerMode = "NONE" // NONE, SEARCH, TRANSLATE, CLIPBOARD, VOICE, FONTS, CUSTOM_FONT
     private val drawerBuffer = StringBuilder()
+
+    // Custom font creator state
+    private var customFontName = ""
 
     private lateinit var soundPool: SoundPool
     private var thockSoundId: Int = 0
@@ -116,6 +120,7 @@ class CabinBearIMEService : InputMethodService() {
         spinnerLang = rootView.findViewById(R.id.spinnerLang)
         btnDrawerGo = rootView.findViewById(R.id.btnDrawerGo)
         drawerListContainer = rootView.findViewById(R.id.drawerListContainer)
+        btnFontToolbar = rootView.findViewById(R.id.btnToolFont)
 
         setupToolbar()
         renderKeys()
@@ -126,10 +131,11 @@ class CabinBearIMEService : InputMethodService() {
         val btnSearch = rootView.findViewById<Button>(R.id.btnToolSearch)
         val btnTranslate = rootView.findViewById<Button>(R.id.btnToolTranslate)
         val btnClipboard = rootView.findViewById<Button>(R.id.btnToolClipboard)
-        val btnFont = rootView.findViewById<Button>(R.id.btnToolFont)
         val btnSound = rootView.findViewById<Button>(R.id.btnToolSound)
         val btnVoice = rootView.findViewById<Button>(R.id.btnToolVoice)
         val btnCloseDrawer = rootView.findViewById<Button>(R.id.btnCloseDrawer)
+
+        btnFontToolbar.text = "🎨 Fonts"
 
         val adapter = ArrayAdapter(
             this,
@@ -154,11 +160,9 @@ class CabinBearIMEService : InputMethodService() {
             openDrawer("CLIPBOARD")
         }
 
-        btnFont.setOnClickListener {
+        btnFontToolbar.setOnClickListener {
             playThock(false)
-            gothicMode = !gothicMode
-            btnFont.text = if (gothicMode) "𝔊𝔬𝔱𝔥𝔦𝔠: ON" else "Aa: Normal"
-            renderKeys()
+            openDrawer("FONTS")
         }
 
         btnSound.setOnClickListener {
@@ -181,16 +185,30 @@ class CabinBearIMEService : InputMethodService() {
             playThock(false)
             val query = drawerBuffer.toString().trim()
             if (query.isEmpty()) return@setOnClickListener
-            if (drawerMode == "SEARCH") {
-                val url = "https://www.google.com/search?q=" + URLEncoder.encode(query, "UTF-8")
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            when (drawerMode) {
+                "SEARCH" -> {
+                    val url = "https://www.google.com/search?q=" + URLEncoder.encode(query, "UTF-8")
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(intent)
+                    closeDrawer()
                 }
-                startActivity(intent)
-                closeDrawer()
-            } else if (drawerMode == "TRANSLATE") {
-                val targetCode = languages[spinnerLang.selectedItemPosition].second
-                translateText(query, targetCode)
+                "TRANSLATE" -> {
+                    val targetCode = languages[spinnerLang.selectedItemPosition].second
+                    translateText(query, targetCode)
+                }
+                "CUSTOM_FONT_NAME" -> {
+                    customFontName = query
+                    drawerBuffer.clear()
+                    tvDrawerQuery.text = ""
+                    drawerMode = "CUSTOM_FONT_CHARS"
+                    tvDrawerTitle.text = "✏️ Paste/Type 26 symbols for a–z (or 1 wrapper like ★a★):"
+                    btnDrawerGo.text = "Save Font"
+                }
+                "CUSTOM_FONT_CHARS" -> {
+                    buildAndSaveCustomFont(customFontName, query)
+                }
             }
         }
     }
@@ -220,6 +238,11 @@ class CabinBearIMEService : InputMethodService() {
                 drawerInputRow.visibility = View.GONE
                 populateClipboardList()
             }
+            "FONTS" -> {
+                tvDrawerTitle.text = "🎨 Choose Font or Create Your Own"
+                drawerInputRow.visibility = View.GONE
+                populateFontList()
+            }
             "VOICE" -> {
                 tvDrawerTitle.text = "🎤 Listening... Speak now!"
                 drawerInputRow.visibility = View.GONE
@@ -233,11 +256,115 @@ class CabinBearIMEService : InputMethodService() {
         utilityDrawer.visibility = View.GONE
     }
 
+    private fun populateFontList() {
+        drawerListContainer.removeAllViews()
+
+        val createBtn = Button(this).apply {
+            this.text = "➕ Make Your Own Custom Font"
+            isAllCaps = false
+            setBackgroundResource(R.drawable.bg_key_wood)
+            setTextColor(ContextCompat.getColor(context, R.color.cream_text))
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            params.bottomMargin = 10
+            layoutParams = params
+            setOnClickListener {
+                playThock(false)
+                drawerMode = "CUSTOM_FONT_NAME"
+                drawerBuffer.clear()
+                tvDrawerQuery.text = ""
+                drawerListContainer.removeAllViews()
+                tvDrawerTitle.text = "✨ Step 1: Type a name for your custom font:"
+                drawerInputRow.visibility = View.VISIBLE
+                spinnerLang.visibility = View.GONE
+                btnDrawerGo.text = "Next"
+            }
+        }
+        drawerListContainer.addView(createBtn)
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(135)
+            )
+        }
+        val listLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+
+        val allFonts = GothicFontConverter.getAllFonts(this)
+        for (font in allFonts) {
+            val isSelected = font.id == currentFont.id
+            val btn = Button(this).apply {
+                this.text = if (isSelected) "✅ ${font.name}" else font.name
+                isAllCaps = false
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.bg_key_latte)
+                setTextColor(ContextCompat.getColor(context, R.color.ink_espresso))
+                setPadding(24, 10, 24, 10)
+                val params = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                params.bottomMargin = 6
+                layoutParams = params
+                setOnClickListener {
+                    playThock(false)
+                    currentFont = font
+                    renderKeys()
+                    closeDrawer()
+                }
+            }
+            listLayout.addView(btn)
+        }
+
+        scroll.addView(listLayout)
+        drawerListContainer.addView(scroll)
+    }
+
+    private fun buildAndSaveCustomFont(name: String, patternInput: String) {
+        val codePoints = mutableListOf<String>()
+        var i = 0
+        while (i < patternInput.length) {
+            val cp = patternInput.codePointAt(i)
+            codePoints.add(String(Character.toChars(cp)))
+            i += Character.charCount(cp)
+        }
+
+        val full52 = mutableListOf<String>()
+        if (codePoints.size >= 52) {
+            full52.addAll(codePoints.take(52))
+        } else if (codePoints.size >= 26) {
+            val lower = codePoints.take(26)
+            full52.addAll(lower)
+            full52.addAll(lower)
+        } else {
+            val sample = patternInput
+            val markerIdx = sample.indexOfFirst { it.isLetter() }
+            val prefix = if (markerIdx > 0) sample.substring(0, markerIdx) else sample
+            val suffix = if (markerIdx != -1 && markerIdx + 1 < sample.length) {
+                sample.substring(markerIdx + 1)
+            } else {
+                ""
+            }
+            for (ch in GothicFontConverter.normalChars) {
+                full52.add("$prefix$ch$suffix")
+            }
+        }
+
+        val saved = GothicFontConverter.saveCustomFont(this, name, full52)
+        currentFont = saved
+        renderKeys()
+        closeDrawer()
+    }
+
     private fun populateClipboardList() {
         drawerListContainer.removeAllViews()
         if (clipboardHistory.isEmpty()) {
             val emptyTv = TextView(this).apply {
-                text = "Clipboard is empty. Copy text anywhere to save it here!"
+                this.text = "Clipboard is empty. Copy text anywhere to save it here!"
                 setTextColor(ContextCompat.getColor(context, R.color.key_latte_bg))
             }
             drawerListContainer.addView(emptyTv)
@@ -245,7 +372,7 @@ class CabinBearIMEService : InputMethodService() {
         }
         for (item in clipboardHistory.take(6)) {
             val btn = Button(this).apply {
-                text = item
+                this.text = item
                 isAllCaps = false
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 setBackgroundResource(R.drawable.bg_key_latte)
@@ -401,11 +528,11 @@ class CabinBearIMEService : InputMethodService() {
                     rawKey == "SHIFT" -> if (isShifted) "⬆" else "⇧"
                     rawKey == "DEL" -> "⌫"
                     rawKey == "ENTER" -> "↵"
-                    rawKey == "SPACE" -> if (gothicMode) "🐾 𝔗𝔥𝔬𝔠𝔨" else "🐾 Thock"
+                    rawKey == "SPACE" -> "🐾 ${GothicFontConverter.convert("Thock", currentFont)}"
                     isSpecial -> rawKey
                     else -> {
                         val cased = if (isShifted) rawKey.uppercase() else rawKey.lowercase()
-                        if (gothicMode) GothicFontConverter.toGothic(cased) else cased
+                        GothicFontConverter.convert(cased, currentFont)
                     }
                 }
 
@@ -416,10 +543,10 @@ class CabinBearIMEService : InputMethodService() {
                 }
 
                 val keyBtn = Button(this).apply {
-                    text = keyText
+                    this.text = keyText
                     isAllCaps = false
                     typeface = Typeface.SERIF
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isSpace) 15f else 18f)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isSpace) 14f else 17f)
                     setPadding(0, 0, 0, 0)
                     minWidth = 0
                     minimumWidth = 0
@@ -446,6 +573,9 @@ class CabinBearIMEService : InputMethodService() {
 
     private fun handleKeyPress(rawKey: String) {
         playThock(rawKey == "SPACE")
+        val isDrawerTyping = drawerMode in listOf(
+            "SEARCH", "TRANSLATE", "CUSTOM_FONT_NAME", "CUSTOM_FONT_CHARS"
+        )
         when (rawKey) {
             "SHIFT" -> {
                 isShifted = !isShifted
@@ -456,7 +586,7 @@ class CabinBearIMEService : InputMethodService() {
                 renderKeys()
             }
             "DEL" -> {
-                if (drawerMode == "SEARCH" || drawerMode == "TRANSLATE") {
+                if (isDrawerTyping) {
                     if (drawerBuffer.isNotEmpty()) {
                         drawerBuffer.deleteCharAt(drawerBuffer.length - 1)
                         tvDrawerQuery.text = drawerBuffer.toString()
@@ -466,7 +596,7 @@ class CabinBearIMEService : InputMethodService() {
                 }
             }
             "ENTER" -> {
-                if (drawerMode == "SEARCH" || drawerMode == "TRANSLATE") {
+                if (isDrawerTyping) {
                     btnDrawerGo.performClick()
                 } else {
                     currentInputConnection?.sendKeyEvent(
@@ -474,12 +604,8 @@ class CabinBearIMEService : InputMethodService() {
                     )
                 }
             }
-            "SPACE" -> {
-                commitFinalText(" ")
-            }
-            "🐻" -> {
-                commitFinalText("🐻🌲")
-            }
+            "SPACE" -> commitFinalText(" ")
+            "🐻" -> commitFinalText("🐻🌲")
             else -> {
                 val charToType = if (!isSymbols && isShifted) rawKey.uppercase() else rawKey
                 commitFinalText(charToType)
@@ -492,12 +618,12 @@ class CabinBearIMEService : InputMethodService() {
     }
 
     private fun commitFinalText(rawText: String) {
-        if (drawerMode == "SEARCH" || drawerMode == "TRANSLATE") {
+        if (drawerMode in listOf("SEARCH", "TRANSLATE", "CUSTOM_FONT_NAME", "CUSTOM_FONT_CHARS")) {
             drawerBuffer.append(rawText)
             tvDrawerQuery.text = drawerBuffer.toString()
             return
         }
-        val output = if (gothicMode) GothicFontConverter.toGothic(rawText) else rawText
+        val output = GothicFontConverter.convert(rawText, currentFont)
         currentInputConnection?.commitText(output, 1)
     }
 
