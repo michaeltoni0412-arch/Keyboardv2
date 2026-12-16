@@ -270,7 +270,7 @@ class CabinBearIMEService : InputMethodService() {
     private fun translateText(text: String, targetLang: String) {
         drawerListContainer.removeAllViews()
         val loadingTv = TextView(this).apply {
-            text = "Translating..."
+            this.text = "Translating..."
             setTextColor(ContextCompat.getColor(context, R.color.cream_text))
         }
         drawerListContainer.addView(loadingTv)
