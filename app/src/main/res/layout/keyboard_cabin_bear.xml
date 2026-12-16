@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/keyboardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@android:color/transparent"
+    android:orientation="vertical">
+
+    <!-- Bear Ears Header -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:paddingHorizontal="28dp">
+
+        <View
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_alignParentStart="true"
+            android:background="@drawable/bg_bear_ear" />
+
+        <View
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_alignParentEnd="true"
+            android:background="@drawable/bg_bear_ear" />
+    </RelativeLayout>
+
+    <!-- Main Fuzzy Cabin Body -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_cabin_body"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <!-- Feature Toolbar: Search, Translate, Clipboard, Font Mode, Sound Toggle, Voice -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:background="@color/toolbar_wood"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="6dp">
+
+                <Button
+                    android:id="@+id/btnToolSearch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_key_latte"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="🔍 Search"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ink_espresso"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnToolTranslate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_key_latte"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="🌐 Translate"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ink_espresso"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnToolClipboard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_key_latte"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="📋 Clip"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ink_espresso"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnToolFont"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_key_latte"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="𝔊𝔬𝔱𝔥𝔦𝔠: ON"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ink_espresso"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnToolSound"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_key_latte"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="🎵 Thock: ON"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ink_espresso"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnToolVoice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_key_latte"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="🎤 Voice"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ink_espresso"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Expandable Utility Drawer (Search Bar / Translator / Clipboard / Voice Status) -->
+        <LinearLayout
+            android:id="@+id/utilityDrawer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/cabin_fur_dark"
+            android:orientation="vertical"
+            android:padding="8dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvDrawerTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="🔍 Cabin Search"
+                    android:textColor="@color/cream_text"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnCloseDrawer"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_key_wood"
+                    android:text="✕"
+                    android:textColor="@color/cream_text" />
+            </LinearLayout>
+
+            <!-- Search & Translate Input Row -->
+            <LinearLayout
+                android:id="@+id/drawerInputRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvDrawerQuery"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_latte"
+                    android:gravity="center_vertical"
+                    android:hint="Type using keys below..."
+                    android:paddingHorizontal="10dp"
+                    android:singleLine="true"
+                    android:textColor="@color/ink_espresso"
+                    android:textColorHint="@color/cabin_fur_brown" />
+
+                <Spinner
+                    android:id="@+id/spinnerLang"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_key_latte"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/btnDrawerGo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_key_wood"
+                    android:paddingHorizontal="12dp"
+                    android:text="Go"
+                    android:textColor="@color/cream_text" />
+            </LinearLayout>
+
+            <!-- Clipboard / Results Container -->
+            <LinearLayout
+                android:id="@+id/drawerListContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- Key Rows Container -->
+        <LinearLayout
+            android:id="@+id/keysContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="4dp"
+            android:paddingTop="6dp" />
+    </LinearLayout>
+</LinearLayout>
