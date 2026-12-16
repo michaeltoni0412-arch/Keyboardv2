@@ -1,0 +1,12 @@
+<resources>
+    <color name="cabin_fur_brown">#7B5438</color>
+    <color name="cabin_fur_dark">#573822</color>
+    <color name="cabin_fur_ear">#996B48</color>
+    <color name="key_latte_bg">#E6C9A8</color>
+    <color name="key_latte_pressed">#C99E72</color>
+    <color name="key_wood_mod">#9E6B43</color>
+    <color name="key_wood_border">#4A2E1B</color>
+    <color name="ink_espresso">#2B180C</color>
+    <color name="cream_text">#FFF7EB</color>
+    <color name="toolbar_wood">#634027</color>
+</resources>
