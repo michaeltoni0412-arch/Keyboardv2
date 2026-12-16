@@ -294,7 +294,7 @@ class CabinBearIMEService : InputMethodService() {
                 mainHandler.post {
                     drawerListContainer.removeAllViews()
                     val resBtn = Button(this).apply {
-                        text = "✅ Tap to insert: $translated"
+                        this.text = "✅ Tap to insert: $translated"
                         isAllCaps = false
                         setBackgroundResource(R.drawable.bg_key_latte)
                         setTextColor(ContextCompat.getColor(context, R.color.ink_espresso))
