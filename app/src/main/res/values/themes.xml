@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.CabinBearKeyboard" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/cabin_fur_brown</item>
+        <item name="colorPrimaryDark">@color/cabin_fur_dark</item>
+        <item name="colorAccent">@color/key_latte_bg</item>
+    </style>
+</resources>
